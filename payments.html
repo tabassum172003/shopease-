@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payment</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f8f6f1;
+      margin: 0;
+      padding: 20px;
+      color: #2d3436;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h3 {
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+    }
+
+    .order-summary, .payment-section {
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      margin-bottom: 20px;
+    }
+
+    .order-item {
+      background-color: #fafafa;
+      padding: 15px;
+      border: 1px solid #dfe6e9;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+
+    .total {
+      font-size: 1.2em;
+      font-weight: bold;
+      text-align: right;
+      color: #00b894;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #dfe6e9;
+      border-radius: 8px;
+      font-size: 1em;
+      box-sizing: border-box;
+      margin-top: 10px;
+    }
+
+    .payment-methods {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 10px;
+    }
+
+    .payment-methods button {
+      flex: 1;
+      padding: 12px;
+      font-size: 1em;
+      background-color: #6c5ce7;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .payment-methods button.selected {
+      background-color: #00b894;
+    }
+
+    .payment-methods button:hover {
+      background-color: #5a4fcf;
+    }
+
+    #confirmOrderBtn {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.1em;
+      background-color: #00b894;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      margin-top: 20px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    #confirmOrderBtn:hover {
+      background-color: #019875;
+    }
+
+    @media (max-width: 768px) {
+      .payment-methods {
+        flex-direction: column;
+      }
+
+      .payment-methods button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Payment Details</h1>
+
+  <div class="order-summary">
+    <h3>Your Order</h3>
+    <div id="orderItems"></div>
+    <div class="total">
+      Total: ₹<span id="totalPrice">0</span>
+    </div>
+  </div>
+
+  <div class="order-summary">
+    <h3>Delivery Address</h3>
+    <textarea id="deliveryAddress" placeholder="Enter your delivery address here"></textarea>
+  </div>
+
+  <div class="payment-section">
+    <h3>Select Payment Method</h3>
+    <div class="payment-methods">
+      <button id="payWithCard">Credit/Debit Card</button>
+      <button id="payWithUPI">UPI</button>
+      <button id="payWithCOD">Cash on Delivery</button>
+    </div>
+  </div>
+
+  <button id="confirmOrderBtn">Confirm Order</button>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    let selectedPaymentMethod = "";
+    let items = [];
+    let totalAmount = 0;
+
+    window.onload = () => {
+      const singleProduct = JSON.parse(localStorage.getItem("orderProduct"));
+      const allProducts = JSON.parse(localStorage.getItem("orderAllProducts"));
+      const storedTotal = localStorage.getItem("orderTotalPrice");
+
+      if (allProducts && Array.isArray(allProducts)) {
+        items = allProducts;
+        totalAmount = parseFloat(storedTotal) || allProducts.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+      } else if (singleProduct) {
+        items = [singleProduct];
+        totalAmount = singleProduct.price * singleProduct.quantity;
+      }
+
+      displayOrderItems();
+      setupPaymentButtons();
+      document.getElementById("confirmOrderBtn").addEventListener("click", confirmOrder);
+    };
+
+    function displayOrderItems() {
+      const container = document.getElementById("orderItems");
+      const totalPrice = document.getElementById("totalPrice");
+
+      if (items.length === 0) {
+        container.innerHTML = "<p>No items to display.</p>";
+        return;
+      }
+
+      container.innerHTML = items.map(item => `
+        <div class="order-item">
+          <h4>${item.ProductName}</h4>
+          <p>Price: ₹${item.price}</p>
+          <p>Quantity: ${item.quantity}</p>
+          <p>Total: ₹${(item.price * item.quantity).toFixed(2)}</p>
+        </div>
+      `).join('');
+
+      totalPrice.textContent = totalAmount.toFixed(2);
+    }
+
+    function setupPaymentButtons() {
+      const buttons = document.querySelectorAll(".payment-methods button");
+
+      buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          buttons.forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          selectedPaymentMethod = btn.textContent;
+        });
+      });
+    }
+
+    async function confirmOrder() {
+      const address = document.getElementById("deliveryAddress").value;
+
+      if (!address || !selectedPaymentMethod) {
+        alert("Please enter address and select payment method.");
+        return;
+      }
+
+      const payload = {
+        email: user.email,
+        deliveryAddress: address,
+        paymentMethod: selectedPaymentMethod,
+        items: items,
+        totalAmount: totalAmount
+      };
+
+      try {
+        const res = await fetch('/place-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.error("Order error:", errorText);
+          alert("Order failed. Check console for details.");
+          return;
+        }
+
+        const data = await res.json();
+
+        if (data.success) {
+          alert("Order placed successfully!");
+          localStorage.removeItem("orderProduct");
+          localStorage.removeItem("orderAllProducts");
+          localStorage.removeItem("orderTotalPrice");
+          window.location.href = "orders.html";
+        } else {
+          alert("Failed to place order.");
+        }
+      } catch (err) {
+        console.error("Order error:", err);
+        alert("An error occurred while placing the order.");
+      }
+    }
+  </script>
+</body>
+</html>

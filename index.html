@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShopEase - Home</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <header>
+    <h1>ShopEase</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="products.html" class="nav-link">Products</a></li>
+        <li ><a href="orders.html" class="nav-link">Orders</a></li>
+        <li><a href="cart.html" class="nav-link">Cart</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+        <li><a href="signup.html" class="nav-link">Sign up</a></li>
+        <!-- Logout Button -->
+        <li><button id="logout-btn" style="display: none;" class="nav-link">Logout</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Home Section with Search Bar -->
+    <section id="home" class="hero-section">
+     
+      <div class="home-content">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search products..." />
+          <button onclick="handleSearch()">Search</button>
+        </div>
+        <div class="welcome-message">
+          <h2 id="signupLink"></h2>
+          <h2 id="userGreeting"></h2>
+          <p>Your one-stop destination for everything you need!</p>
+          
+        </div>
+      </div>
+     
+
+
+
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+      <h2>About Us</h2>
+      <p>ShopEase is committed to delivering the best online shopping experience for everyone. We offer a variety of products at the best prices, delivered right to your doorstep.</p>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+      <h2>Contact Us</h2>
+      <form id="contactForm">
+        <input type="text" name="name" placeholder="Your Name" required />
+        <input type="email" name="email" placeholder="Your Email" required />
+        <textarea name="message" placeholder="Your Message" required></textarea>
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 ShopEase. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+
+   
+
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cart - ShopEase</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    
+    .cart-entry img {
+  width: 200px;
+  height: auto;
+  border-radius: 8px;
+  transition: transform 0.3s ease;
+  display: block;
+  margin: 10px auto;
+}
+
+    .actions {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .actions button {
+      padding: 12px 30px;
+      font-size: 1.2rem;
+      margin: 10px;
+      border-radius: 5px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .actions button:hover {
+      background-color: #218838;
+    }
+
+    @media (max-width: 768px) {
+      .cart-entry {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .cart-entry img {
+        margin-bottom: 20px;
+      }
+
+      .cart-entry .actions {
+        align-items: center;
+      }
+
+      .total {
+        font-size: 1.2rem;
+      }
+
+      .actions button {
+        width: 100%;
+        padding: 15px;
+      }
+    }
+
+    .cart-item {
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .cart-entry {
+      border: 1px solid #ccc;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      background-color: #fff;
+    }
+
+    img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    button {
+      margin-top: 10px;
+      margin-right: 10px;
+      padding: 10px 20px;
+      font-size: 1em;
+      cursor: pointer;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .qty-controls {
+      margin: 10px 0;
+    }
+
+    .qty-controls button {
+      padding: 5px 10px;
+      font-size: 1rem;
+      margin: 0 5px;
+    }
+
+    /* Top buy button */
+    #topBuyBtn {
+      display: block;
+      margin: 20px auto;
+      padding: 15px 30px;
+      font-size: 1.3rem;
+      background-color: #ff6600;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #topBuyBtn:hover {
+      background-color: #cc5200;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ShopEase</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="products.html" class="nav-link">Products</a></li>
+        <li ><a href="orders.html" class="nav-link">Orders</a></li>
+        <li><a href="cart.html" class="nav-link">Cart</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+        <li><a href="signup.html" class="nav-link">Sign up</a></li>
+        <!-- Logout Button -->
+        <li><button id="logout-btn" style="display: none;" class="nav-link">Logout</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Proceed to Buy Button at Top -->
+  <button id="topBuyBtn" onclick="placeFullOrder()">Proceed to Buy</button>
+
+  <h1>Your Cart</h1>
+  <div id="cartItem" class="cart-item"></div>
+  <div id="totalPrice" class="total"></div>
+
+  <div class="actions">
+    <button onclick="clearCart()">Clear Cart</button>
+  </div>
+
+  <!-- All of your <head> and CSS remains unchanged -->
+...
+
+<script>
+  let cartData = [];
+  let totalPrice = 0;
+
+  async function loadCart() {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const cartDiv = document.getElementById("cartItem");
+    const totalDiv = document.getElementById("totalPrice");
+
+    if (!user) {
+      cartDiv.innerHTML = "<p>Please <a href='/login.html'>login</a> to view your cart.</p>";
+      totalDiv.innerHTML = "";
+      return;
+    }
+
+    try {
+      const res = await fetch('/cart?email=' + user.email);
+      cartData = await res.json();
+
+      if (!Array.isArray(cartData) || cartData.length === 0) {
+        cartDiv.innerHTML = "<p>Your cart is empty.</p>";
+        totalDiv.innerHTML = "";
+        return;
+      }
+
+      totalPrice = 0;
+
+      cartDiv.innerHTML = cartData.map((item, index) => {
+        const itemTotal = item.price * item.quantity;
+        totalPrice += itemTotal;
+
+        return `
+          <div class="cart-entry" data-index="${index}" data-id="${item._id}">
+            <h2>${item.ProductName}</h2>
+            <img src="${item.imageUrl}" alt="${item.ProductName}" />
+            <p><strong>Price:</strong> ₹${item.price}</p>
+            <div class="qty-controls">
+              <button onclick="updateQuantity(${index}, -1)">-</button>
+              <span id="qty-${index}">${item.quantity}</span>
+              <button onclick="updateQuantity(${index}, 1)">+</button>
+            </div>
+            <p><strong>Total:</strong> ₹<span id="total-${index}">${itemTotal}</span></p>
+            <button onclick="placeOrder(${index})">Place Order</button>
+            <button onclick="removeFromCart('${item._id}')">Remove from Cart</button>
+          </div>
+        `;
+      }).join("");
+
+      totalDiv.textContent = `Total Cart Price: ₹${totalPrice}`;
+    } catch (err) {
+      cartDiv.innerHTML = "<p>Error loading cart.</p>";
+      totalDiv.innerHTML = "";
+      console.error("Cart loading error:", err);
+    }
+  }
+
+  function updateQuantity(index, delta) {
+    const item = cartData[index];
+    item.quantity += delta;
+    if (item.quantity < 1) item.quantity = 1;
+
+    document.getElementById(`qty-${index}`).textContent = item.quantity;
+    const itemTotal = item.quantity * item.price;
+    document.getElementById(`total-${index}`).textContent = itemTotal;
+
+    // Update total cart price
+    totalPrice = cartData.reduce((acc, cur) => acc + (cur.price * cur.quantity), 0);
+    document.getElementById("totalPrice").textContent = `Total Cart Price: ₹${totalPrice}`;
+  }
+
+  function placeOrder(index) {
+    const item = cartData[index];
+    const itemTotal = item.price * item.quantity;
+    localStorage.setItem("orderProduct", JSON.stringify(item));
+    localStorage.setItem("orderTotalPrice", itemTotal.toString());
+    localStorage.removeItem("orderAllProducts");
+    window.location.href = "/payments.html";
+  }
+
+  function placeFullOrder() {
+    if (cartData.length === 0) {
+      alert("Your cart is empty!");
+      return;
+    }
+
+    const totalCartPrice = cartData.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    localStorage.setItem("orderAllProducts", JSON.stringify(cartData));
+    localStorage.setItem("orderTotalPrice", totalCartPrice.toString());
+    localStorage.removeItem("orderProduct");
+    window.location.href = "/payments.html";
+  }
+
+  async function removeFromCart(productId) {
+    const user = JSON.parse(localStorage.getItem("user"));
+    try {
+      const res = await fetch('/remove-from-cart', {
+        method: 'POST',
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: user.email, productId })
+      });
+      const result = await res.json();
+      alert(result.message);
+      loadCart();
+    } catch (err) {
+      console.error("Remove error:", err);
+      alert("Failed to remove item.");
+    }
+  }
+
+  async function clearCart() {
+    const user = JSON.parse(localStorage.getItem("user"));
+    try {
+      const res = await fetch('/clear-cart', {
+        method: 'POST',
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: user.email })
+      });
+      const result = await res.json();
+      alert(result.message);
+      loadCart();
+    } catch (err) {
+      console.error("Clear cart error:", err);
+      alert("Failed to clear cart.");
+    }
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = '/login.html';
+  }
+
+  window.onload = loadCart;
+</script>
+</body>
+</html>

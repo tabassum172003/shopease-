@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sign Up</title>
+  <link rel="stylesheet" href="signup.css">
+  
+</head>
+<!-- Just update the part after header -->
+<body>
+  <header>
+    <h1>ShopEase</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html" class="nav-link">Home</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Wrapper for both forms -->
+  <div class="container-wrapper">
+    <!-- User Sign Up Form -->
+    <div class="container">
+      <h2>User Sign Up</h2>
+      <form id="signupForm">
+        <input type="text" name="name" placeholder="Name" required><br>
+        <input type="text" name="mobile" placeholder="Mobile" required><br>
+        <input type="email" name="email" placeholder="Email" required><br>
+        <input type="text" name="address" placeholder="Address (unique)" required><br>
+        <input type="password" name="password" placeholder="Password" required><br>
+        <button type="submit">Sign Up</button>
+      </form>
+      <p>Already have an account? <a href="login.html">Login here</a></p>
+    </div>
+
+    <!-- Admin Login Form -->
+    <div class="container">
+      <h2>Admin Login</h2>
+      <form id="adminLoginForm" action="/adminlogin" method="POST">
+        <input type="text" name="adminname" placeholder="Admin Username" required><br>
+        <input type="password" name="password" placeholder="Password" required><br>
+        <button type="submit">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="signup.js"></script>
+</body>
+
+</html>

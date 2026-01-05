@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Orders</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* body {
+      font-family: 'Segoe UI', sans-serif;
+      padding: 20px;
+      background-color: #f4f4f4;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+    } */
+    .order {
+      background: white;
+      padding: 20px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .order h3 {
+      margin-bottom: 10px;
+      color: #0984e3;
+    }
+    .order-item {
+      margin-left: 15px;
+    }
+    .meta {
+      font-size: 0.9em;
+      color: #636e72;
+    }
+    button {
+      padding: 12px 30px;
+      font-size: 1.2rem;
+      margin: 10px;
+      border-radius: 5px;
+      background-color: rgb(148, 88, 238);
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .cancel-btn{
+      justify-self: auto;
+    }
+    .order {
+  transition: all 0.3s ease-in-out;
+}
+.tracking-status {
+  margin-top: 15px;
+  padding: 10px;
+  background-color: #dfe6e9;
+  border-left: 4px solid #6c5ce7;
+  border-radius: 8px;
+  font-size: 0.95em;
+}
+
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ShopEase</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="products.html" class="nav-link">Products</a></li>
+        <li ><a href="orders.html" class="nav-link">Orders</a></li>
+        <li><a href="cart.html" class="nav-link">Cart</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+        <li><a href="signup.html" class="nav-link">Sign up</a></li>
+        <!-- Logout Button -->
+        <li><button id="logout-btn" style="display: none;" class="nav-link">Logout</button></li>
+      </ul>
+    </nav>
+  </header>
+  <h1><center>Your Orders</center></h1>
+  <div id="ordersContainer">Loading...</div>
+  <button onclick="window.location.href='/index.html'">Go to home</button>
+
+  <script>
+    async function fetchOrders() {
+      const container = document.getElementById("ordersContainer");
+  
+      try {
+        const response = await fetch("/get-orders");
+        const data = await response.json();
+  
+        if (!data.success) {
+          container.innerHTML = "<p>Failed to fetch orders. Please login again.</p>";
+          return;
+        }
+  
+        const orders = data.orders;
+  
+        if (orders.length === 0) {
+          container.innerHTML = "<p>No orders found.</p>";
+          return;
+        }
+  
+        container.innerHTML = orders.map(order => `
+          <div class="order">
+            <h3>Order #${order._id}</h3>
+            <div class="meta">
+              <p>Placed on: ${order.datePlaced}</p>
+              <p>Delivery Address: ${order.deliveryAddress}</p>
+              <p>Payment Method: ${order.paymentMethod}</p>
+              <p>Total Amount: ₹${order.totalAmount.toFixed(2)}</p>
+            </div>
+            <div>
+              <strong>Items:</strong>
+              ${order.items.map(item => `
+                <div class="order-item">
+                  <p>${item.ProductName} - ₹${item.price} x ${item.quantity} = ₹${(item.price * item.quantity).toFixed(2)}</p>
+                </div>
+              `).join('')}
+            </div>
+            <button class="cancel-btn" onclick="cancelOrder('${order._id}')">Cancel Order</button>
+            <button onclick="trackOrder('${order._id}', '${order.datePlaced}', this)">Track Order</button>
+          </div>
+        `).join('');
+  
+      } catch (err) {
+        console.error("Fetch orders error:", err);
+        container.innerHTML = "<p>An error occurred while fetching orders.</p>";
+      }
+    }
+
+    async function cancelOrder(orderId) {
+      if (!confirm("Are you sure you want to cancel this order?")) return;
+
+      try {
+        const res = await fetch(`/cancel-order/${orderId}`, {
+          method: "DELETE"
+        });
+        const result = await res.json();
+
+        if (result.success) {
+          alert("Order cancelled successfully.");
+          fetchOrders(); // Reload updated order list
+        } else {
+          alert("Failed to cancel order.");
+        }
+      } catch (error) {
+        console.error("Cancel order error:", error);
+        alert("An error occurred while cancelling the order.");
+      }
+    }
+ 
+    function trackOrder(orderId, datePlaced, btn) {
+  const placedDate = new Date(datePlaced);
+  const today = new Date();
+  const daysPassed = Math.floor((today - placedDate) / (1000 * 60 * 60 * 24));
+
+  let status = "";
+  let estimatedDelivery = new Date(placedDate);
+  estimatedDelivery.setDate(placedDate.getDate() + 3);
+
+  if (daysPassed === 0) {
+    status = "📦 Order Placed";
+  } else if (daysPassed === 1) {
+    status = "📦 Packed for Delivery";
+  } else if (daysPassed === 2 || daysPassed === 3) {
+    status = "🚚 Out for Delivery";
+  } else {
+    status = "✅ Delivered";
+  }
+
+  const orderDiv = btn.closest(".order");
+
+  let trackingInfo = orderDiv.querySelector(".tracking-status");
+  if (!trackingInfo) {
+    trackingInfo = document.createElement("div");
+    trackingInfo.className = "tracking-status";
+    trackingInfo.innerHTML = `
+      <strong>Tracking Status:</strong><br>
+      Status: ${status}<br>
+      Estimated Delivery: ${estimatedDelivery.toDateString()}
+    `;
+    orderDiv.appendChild(trackingInfo);
+    orderDiv.style.maxHeight = "1000px";
+  } else {
+    trackingInfo.innerHTML = `
+      <strong>Tracking Status:</strong><br>
+      Status: ${status}<br>
+      Estimated Delivery: ${estimatedDelivery.toDateString()}
+    `;
+  }
+}
+
+
+    window.onload = fetchOrders;
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Manage Orders</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    h2 {
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+      vertical-align: top;
+    }
+    th {
+      background-color: #f4f4f4;
+    }
+    .items-table {
+      width: 100%;
+      border: 1px solid #ddd;
+      margin-top: 10px;
+    }
+    .items-table th, .items-table td {
+      padding: 6px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Manage Orders</h2>
+
+  <table id="ordersTable">
+    <thead>
+      <tr>
+        <th>Email</th>
+        <th>Delivery Address</th>
+        <th>Payment Method</th>
+        <th>Total Amount</th>
+        <th>Date Placed</th>
+        <th>Items</th>
+      </tr>
+    </thead>
+    <tbody id="ordersBody"></tbody>
+  </table>
+
+  <script>
+    fetch('/api/orders')
+      .then(res => res.json())
+      .then(orders => {
+        const tbody = document.getElementById('ordersBody');
+        orders.forEach(order => {
+          const tr = document.createElement('tr');
+
+          const itemsHtml = `
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th>Product Name</th>
+                  <th>Quantity</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${order.items.map(item => `
+                  <tr>
+                    <td>${item.ProductName || "N/A"}</td>
+                    <td>${item.quantity || 1}</td>
+                    <td>₹${item.price || 0}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+
+          tr.innerHTML = `
+            <td>${order.email}</td>
+            <td>${order.deliveryAddress}</td>
+            <td>${order.paymentMethod}</td>
+            <td>₹${order.totalAmount}</td>
+            <td>${new Date(order.datePlaced).toLocaleString()}</td>
+            <td>${itemsHtml}</td>
+          `;
+
+          tbody.appendChild(tr);
+        });
+      })
+      .catch(err => {
+        console.error("❌ Failed to load orders:", err);
+      });
+  </script>
+</body>
+</html>

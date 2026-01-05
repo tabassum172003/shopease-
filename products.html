@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShopEase - Home</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <header>
+    <h1>ShopEase</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="products.html" class="nav-link">Products</a></li>
+        <li ><a href="orders.html" class="nav-link">Orders</a></li>
+        <li><a href="cart.html" class="nav-link">Cart</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+        <li><a href="signup.html" class="nav-link">Sign up</a></li>
+        <!-- Logout Button -->
+        <li><button id="logout-btn" style="display: none;" class="nav-link">Logout</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Home Section with Search Bar -->
+    <section id="home" class="hero-section">
+     
+      <div class="home-content">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search products..." />
+          <button onclick="handleSearch()">Search</button>
+        </div>
+        
+      </div>
+   
+
+
+
+    </section>
+
+    <!-- Product Categories -->
+    <section id="products" class="products-section">
+      <h2>Product Categories</h2>
+      <div class="categories">
+        <div class="category-card" onclick="window.location.href='category.html?category=electronics'">
+          <h3>Electronics</h3>
+          <p>Mobiles, Laptops, Gadgets</p>
+        </div>
+        <div class="category-card" onclick="window.location.href='category.html?category=clothing'">
+          <h3>Clothing</h3>
+          <p>Men, Women, Kids</p>
+        </div>
+        <div class="category-card" onclick="window.location.href='category.html?category=groceries'">
+          <h3>Groceries</h3>
+          <p>Daily needs & essentials</p>
+        </div>
+        <div class="category-card" onclick="window.location.href='category.html?category=cosmetics'">
+          <h3>Cosmetics</h3>
+          <p>Makeup, Skincare, Fragrance</p>
+        </div>
+      </div>
+    </section>
+  <footer>
+    <p>&copy; 2025 ShopEase. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+
+   
+
+</body>
+</html>

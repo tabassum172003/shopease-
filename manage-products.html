@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Manage Products</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    .category-list {
+      margin-bottom: 20px;
+    }
+    .category-item {
+      display: inline-block;
+      background: #007bff;
+      color: white;
+      padding: 8px 15px;
+      margin: 5px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .category-item:hover {
+      background-color: #0056b3;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h2>Manage Products by Category</h2>
+  <div class="category-list" id="categoryList"></div>
+
+  <table id="productTable" class="hidden">
+    <thead>
+      <tr>
+        <th>Product Name</th>
+        <th>Price</th>
+        <th>Brand</th>
+        <th>Description</th>
+        <th>Gender Target</th>
+      </tr>
+    </thead>
+    <tbody id="productTableBody">
+      <!-- Products will go here -->
+    </tbody>
+  </table>
+
+  <script>
+    // Fetch categories from the server
+    fetch('/api/categories')
+      .then(res => res.json())
+      .then(categories => {
+        const categoryList = document.getElementById("categoryList");
+        categories.forEach(category => {
+          const div = document.createElement("div");
+          div.className = "category-item";
+          div.textContent = category;
+          div.addEventListener("click", () => loadProductsByCategory(category));
+          categoryList.appendChild(div);
+        });
+      });
+
+    function loadProductsByCategory(category) {
+      fetch(`/api/products?category=${encodeURIComponent(category)}`)
+        .then(res => res.json())
+        .then(products => {
+          const table = document.getElementById("productTable");
+          const tbody = document.getElementById("productTableBody");
+          tbody.innerHTML = "";
+
+          products.forEach(p => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+              <td>${p.ProductName}</td>
+              <td>₹${p.price}</td>
+              <td>${p.ProductBrand}</td>
+              <td>${p.Description}</td>
+              <td>${p.Gender_Target}</td>
+            `;
+            tbody.appendChild(row);
+          });
+
+          table.classList.remove("hidden");
+        });
+    }
+  </script>
+</body>
+</html>
